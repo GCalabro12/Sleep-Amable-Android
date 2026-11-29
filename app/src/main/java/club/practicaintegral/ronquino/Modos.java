@@ -19,6 +19,7 @@ import android.os.Build;
 final class Modos {
     private static final String PREFS = "modos";
     private static final String DND_PREVIO = "dndPrevio";
+    private static final String POL_PREVIA = "polPrevia"; // 5.10: categorías de prioridad de antes
     private static final String WIFI_APAGADO = "wifiApagado";
 
     private Modos() {}
@@ -48,7 +49,11 @@ final class Modos {
             int ahora = n.getCurrentInterruptionFilter();
             if (!prefs(c).contains(DND_PREVIO)) prefs(c).edit().putInt(DND_PREVIO, ahora).apply();
             if (ahora == NotificationManager.INTERRUPTION_FILTER_ALL) {
-                n.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_NONE); // 5.8: silencio total (ni llamadas ni las alarmas de otras apps); la nuestra lo quita al sonar (AlarmaReceiver)
+                // 5.10: «silencio total» también silencia la música; con «solo prioridad» sin categorías, la música sigue,
+                // no suenan llamadas ni alarmas de otras apps, y la nuestra quita el modo al sonar (AlarmaReceiver)
+                if (!prefs(c).contains(POL_PREVIA)) prefs(c).edit().putInt(POL_PREVIA, n.getNotificationPolicy().priorityCategories).apply();
+                n.setNotificationPolicy(new NotificationManager.Policy(0, 0, 0));
+                n.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_PRIORITY);
                 aviso(c, true);
                 seguridad(c, true);
             }
@@ -89,11 +94,13 @@ final class Modos {
         SharedPreferences p = prefs(c);
         if (!p.contains(DND_PREVIO) && !ya) return;
         int previo = p.getInt(DND_PREVIO, NotificationManager.INTERRUPTION_FILTER_ALL);
-        p.edit().remove(DND_PREVIO).remove("finDnd").apply();
+        int polPrevia = p.getInt(POL_PREVIA, -1);
+        p.edit().remove(DND_PREVIO).remove("finDnd").remove(POL_PREVIA).apply();
         aviso(c, false);
         seguridad(c, false);
         try {
             NotificationManager n = nm(c);
+            if (dndAcceso(c) && polPrevia >= 0) n.setNotificationPolicy(new NotificationManager.Policy(polPrevia, 0, 0)); // 5.10
             if (dndAcceso(c) && previo != NotificationManager.INTERRUPTION_FILTER_UNKNOWN
                     && n.getCurrentInterruptionFilter() != previo)
                 n.setInterruptionFilter(previo);
