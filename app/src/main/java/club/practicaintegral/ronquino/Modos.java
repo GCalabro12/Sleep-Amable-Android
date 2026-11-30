@@ -52,7 +52,8 @@ final class Modos {
                 // 5.10: «silencio total» también silencia la música; con «solo prioridad» sin categorías, la música sigue,
                 // no suenan llamadas ni alarmas de otras apps, y la nuestra quita el modo al sonar (AlarmaReceiver)
                 if (!prefs(c).contains(POL_PREVIA)) prefs(c).edit().putInt(POL_PREVIA, n.getNotificationPolicy().priorityCategories).apply();
-                n.setNotificationPolicy(new NotificationManager.Policy(0, 0, 0));
+                // 5.11: con categorías vacías algunos móviles lo tratan como «silencio total» (mutea la música); solo se deja el multimedia
+                n.setNotificationPolicy(new NotificationManager.Policy(NotificationManager.Policy.PRIORITY_CATEGORY_MEDIA, 0, 0));
                 n.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_PRIORITY);
                 aviso(c, true);
                 seguridad(c, true);
