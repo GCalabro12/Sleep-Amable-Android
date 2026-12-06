@@ -52,7 +52,8 @@ import java.util.List;
 public class MainActivity extends Activity {
     private static final String WEB = "https://gcalabro12.github.io/Sleep-Amable/";
     private static final String HOST = "gcalabro12.github.io";
-    private static final int REQ_MIC = 1, REQ_ARCHIVO = 2, REQ_VOZ = 3;
+    private static final int REQ_MIC = 1, REQ_ARCHIVO = 2, REQ_VOZ = 3, REQ_LOC = 5;
+    private android.webkit.GeolocationPermissions.Callback locCb; private String locOrigen;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private WebView web;
     private TextView cargando;
@@ -158,6 +159,17 @@ public class MainActivity extends Activity {
                 });
             }
 
+            /** La web pide la ubicación (Sol matutino): se da si Android ya la permite; si no, se pide. */
+            @Override
+            public void onGeolocationPermissionsShowPrompt(String origin, android.webkit.GeolocationPermissions.Callback cb) {
+                runOnUiThread(() -> {
+                    if (!origin.contains(HOST)) { cb.invoke(origin, false, false); return; }
+                    if (checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED) { cb.invoke(origin, true, false); return; }
+                    locCb = cb; locOrigen = origin;
+                    requestPermissions(new String[]{Manifest.permission.ACCESS_COARSE_LOCATION}, REQ_LOC);
+                });
+            }
+
             /** «Analizar una grabación»: abre el selector de archivos del teléfono. */
             @Override
             public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> cb, FileChooserParams params) {
@@ -185,6 +197,11 @@ public class MainActivity extends Activity {
 
     @Override
     public void onRequestPermissionsResult(int code, String[] perms, int[] results) {
+        if (code == REQ_LOC) {
+            if (locCb != null) locCb.invoke(locOrigen, results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED, false);
+            locCb = null;
+            return;
+        }
         if (code != REQ_MIC || micPendiente == null) return;
         if (micOk()) micPendiente.grant(new String[]{PermissionRequest.RESOURCE_AUDIO_CAPTURE});
         else micPendiente.deny();

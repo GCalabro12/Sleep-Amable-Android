@@ -2,6 +2,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Ubicación aproximada: solo para la hora del sol matutino (alba, salida y puesta) -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <!-- Micrófono para escuchar la noche (la web lo usa dentro de la app) -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <!-- Batería de los pinganillos (para recordar cargarlos antes de dormir) -->
