@@ -96,7 +96,7 @@ public class Alarmas {
     /** 5.13: «Despertar solar»: suena dentro de «min» minutos con su propia pantalla (sol, sin posponer). */
     static long sol(Context c, int min, String tono, int sub) {
         long cuando = System.currentTimeMillis() + min * 60_000L;
-        programar(c, ID_SOL, cuando, "campanitas", 0, "", ""); // 5.13: otra tonada y de golpe (sin subida gradual)
+        programar(c, ID_SOL, cuando, "campanitas", 10, "", ""); // 5.14: otra tonada, de menos a más y al máximo en 10 segundos
         return cuando;
     }
 
