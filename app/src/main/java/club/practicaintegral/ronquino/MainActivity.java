@@ -380,6 +380,7 @@ public class MainActivity extends Activity {
         }
         /** Siesta de «min» minutos; devuelve la hora (ms) a la que sonará. */
         @JavascriptInterface public double siesta(int min, String tono, int sub) { return Alarmas.siesta(MainActivity.this, min, tono, sub); }
+        @JavascriptInterface public double siestaSeg(int seg, String tono, int sub) { return Alarmas.siestaSeg(MainActivity.this, seg, tono, sub); }
         @JavascriptInterface public void cancelarSiesta() { Alarmas.cancelarSiesta(MainActivity.this); }
         @JavascriptInterface public boolean alarmaSonando() { return AlarmaService.sonando; }
         /** 5.5: la última alarma se ha pospuesto (la noche sigue) y no apagado (la noche se termina). */

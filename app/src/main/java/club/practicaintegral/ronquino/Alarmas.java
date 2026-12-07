@@ -84,6 +84,13 @@ public class Alarmas {
         return cuando;
     }
 
+    /** 5.13: como la siesta, pero en segundos (la prueba de Despertar solar). */
+    static long siestaSeg(Context c, int seg, String tono, int sub) {
+        long cuando = System.currentTimeMillis() + seg * 1000L;
+        programar(c, ID_SIESTA, cuando, tono, sub, "", "");
+        return cuando;
+    }
+
     static void cancelarSiesta(Context c) { cancelar(c, ID_SIESTA); }
 
     /** 5.4: «Apagar y desactivar»: la alarma que sonó queda apagada (ya no suena mañana); la web se entera al abrir (tomarDesactivadas). */
