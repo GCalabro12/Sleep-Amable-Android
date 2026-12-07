@@ -70,7 +70,7 @@ public class AlarmaService extends Service {
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_USER_ACTION), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
         Notification.Builder nb = new Notification.Builder(this, CANAL)
                 .setSmallIcon(R.drawable.ic_stat_luna)
-                .setContentTitle(I18n.t(this, "☀️ ¡Buenos días!", "☀️ Good morning!", "☀️ Bom dia!"))
+                .setContentTitle(esSol() ? I18n.t(this, "☀️ Tiempo de sol cumplido", "☀️ Sun time complete", "☀️ Tempo de sol cumprido") : I18n.t(this, "☀️ ¡Buenos días!", "☀️ Good morning!", "☀️ Bom dia!"))
                 .setContentText(I18n.t(this, "Amable Sleep · alarma", "Amable Sleep · alarm", "Amable Sleep · alarme"))
                 .setCategory(Notification.CATEGORY_ALARM)
                 .setFullScreenIntent(pantalla, true)
@@ -93,6 +93,8 @@ public class AlarmaService extends Service {
     }
 
     /** Mismo aviso, pero en un canal sin ventanita emergente (la pantalla completa ya está a la vista). */
+    private boolean esSol() { return getSharedPreferences("alarmas", MODE_PRIVATE).getInt("origen", 0) == Alarmas.ID_SOL; }
+
     private void discreto() {
         if (!sonando) return;
         NotificationManager nm = getSystemService(NotificationManager.class);
@@ -101,7 +103,7 @@ public class AlarmaService extends Service {
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
         Notification.Builder nb = new Notification.Builder(this, "alarma_baja")
                 .setSmallIcon(R.drawable.ic_stat_luna)
-                .setContentTitle(I18n.t(this, "☀️ ¡Buenos días!", "☀️ Good morning!", "☀️ Bom dia!"))
+                .setContentTitle(esSol() ? I18n.t(this, "☀️ Tiempo de sol cumplido", "☀️ Sun time complete", "☀️ Tempo de sol cumprido") : I18n.t(this, "☀️ ¡Buenos días!", "☀️ Good morning!", "☀️ Bom dia!"))
                 .setContentText(I18n.t(this, "Toca para ver la alarma", "Tap to see the alarm", "Toque para ver o alarme"))
                 .setCategory(Notification.CATEGORY_ALARM)
                 .setContentIntent(pantalla)
@@ -112,7 +114,7 @@ public class AlarmaService extends Service {
 
     /** Posponer siempre; «Apagar» desde el aviso solo si la alarma no es reforzada (si no, se apaga haciendo la prueba). */
     private void acciones(Notification.Builder nb) {
-        int[] ops = Alarmas.opcionesPosponer(this); // 5.5: la primera opción (5 min); si ya se pospuso 2 veces, no sale
+        int[] ops = esSol() ? new int[0] : Alarmas.opcionesPosponer(this); // 5.5: la primera opción (5 min); si ya se pospuso 2 veces, no sale (5.13: ni en Despertar solar)
         if (ops.length > 0) nb.addAction(new Notification.Action.Builder(null, I18n.t(this, "Posponer ", "Snooze ", "Soneca ") + ops[0] + " min", accionPI("POSPONER", 3, ops[0])).build());
         if (retoActual.isEmpty()) nb.addAction(new Notification.Action.Builder(null, I18n.t(this, "Apagar", "Turn off", "Desligar"), accionPI("APAGAR", 4, 0)).build());
     }

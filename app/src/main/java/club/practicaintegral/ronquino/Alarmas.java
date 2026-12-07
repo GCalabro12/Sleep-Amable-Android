@@ -17,7 +17,7 @@ import java.util.Calendar;
  */
 public class Alarmas {
     static final String PREFS = "alarmas";
-    static final int ID_SIESTA = 900001, ID_POSPUESTA = 900002;
+    static final int ID_SIESTA = 900001, ID_POSPUESTA = 900002, ID_SOL = 900003;
 
     static SharedPreferences prefs(Context c) { return c.getSharedPreferences(PREFS, Context.MODE_PRIVATE); }
 
@@ -92,6 +92,15 @@ public class Alarmas {
     }
 
     static void cancelarSiesta(Context c) { cancelar(c, ID_SIESTA); }
+
+    /** 5.13: «Despertar solar»: suena dentro de «min» minutos con su propia pantalla (sol, sin posponer). */
+    static long sol(Context c, int min, String tono, int sub) {
+        long cuando = System.currentTimeMillis() + min * 60_000L;
+        programar(c, ID_SOL, cuando, "campanitas", 0, "", ""); // 5.13: otra tonada y de golpe (sin subida gradual)
+        return cuando;
+    }
+
+    static void cancelarSol(Context c) { cancelar(c, ID_SOL); }
 
     /** 5.4: «Apagar y desactivar»: la alarma que sonó queda apagada (ya no suena mañana); la web se entera al abrir (tomarDesactivadas). */
     static void desactivar(Context c, int codigo) {

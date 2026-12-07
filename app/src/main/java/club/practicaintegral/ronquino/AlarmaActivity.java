@@ -77,12 +77,15 @@ public class AlarmaActivity extends Activity {
         reloj.setTextColor(0xFFF8FAFC); reloj.setTextSize(84); reloj.setGravity(Gravity.CENTER);
         col.addView(reloj);
 
-        TextView hola = texto(I18n.t(this, "☀️ ¡Buenos días!", "☀️ Good morning!", "☀️ Bom dia!"), 0xFFFDE68A, 28);
+        esSol = getSharedPreferences("alarmas", MODE_PRIVATE).getInt("origen", 0) == Alarmas.ID_SOL; // 5.13: viene de Despertar solar
+        TextView hola = texto(esSol ? I18n.t(this, "☀️ Tiempo de sol cumplido", "☀️ Sun time complete", "☀️ Tempo de sol cumprido")
+                : I18n.t(this, "☀️ ¡Buenos días!", "☀️ Good morning!", "☀️ Bom dia!"), 0xFFFDE68A, 28);
         hola.setPadding(0, 0, 0, dp(18));
         col.addView(hola);
 
-        int[] ops = Alarmas.opcionesPosponer(this);
-        if (ops.length == 0) col.addView(texto(I18n.t(this, "☀️ Ya has pospuesto 2 veces: ¡a levantarse!", "☀️ You've snoozed twice: time to get up!", "☀️ Você já adiou 2 vezes: hora de levantar!"), 0xFFC7D2FE, 17)); // 4.7: sin «Posponer»
+        int[] ops = esSol ? new int[0] : Alarmas.opcionesPosponer(this);
+        if (esSol) { /* 5.13: sin «Posponer» */ }
+        else if (ops.length == 0) col.addView(texto(I18n.t(this, "☀️ Ya has pospuesto 2 veces: ¡a levantarse!", "☀️ You've snoozed twice: time to get up!", "☀️ Você já adiou 2 vezes: hora de levantar!"), 0xFFC7D2FE, 17)); // 4.7: sin «Posponer»
         else {
             col.addView(texto(I18n.t(this, "😴 Posponer", "😴 Snooze", "😴 Soneca"), 0xFFC7D2FE, 17));
             LinearLayout fila = new LinearLayout(this);
@@ -111,7 +114,7 @@ public class AlarmaActivity extends Activity {
         }
         // 5.4: discreto, debajo: apagar y que ya no suene mañana (con reto, primero el reto). No en la siesta
         int origen = getSharedPreferences("alarmas", MODE_PRIVATE).getInt("origen", 0);
-        if (origen != 0 && origen != Alarmas.ID_SIESTA) {
+        if (origen != 0 && origen != Alarmas.ID_SIESTA && origen != Alarmas.ID_SOL) {
             TextView des = texto(I18n.t(this, "🔕 Apagar y desactivar\nYa no sonará mañana", "🔕 Turn off and disable\nIt won't ring tomorrow", "🔕 Desligar e desativar\nNão vai tocar amanhã"), 0xFFA5B4FC, 15);
             des.setPadding(dp(12), dp(14), dp(12), dp(6));
             des.setAlpha(0.85f);
@@ -121,7 +124,7 @@ public class AlarmaActivity extends Activity {
 
         // La luna, abajo del todo, ocupando el espacio que sobra
         luna = new ImageView(this);
-        luna.setImageResource(R.drawable.luna_saluda);
+        luna.setImageResource(esSol ? R.drawable.sol_cumplido : R.drawable.luna_saluda);
         luna.setScaleType(ImageView.ScaleType.FIT_CENTER);
         LinearLayout.LayoutParams lpl = new LinearLayout.LayoutParams(-1, 0, 1f);
         lpl.topMargin = dp(16);
@@ -327,6 +330,8 @@ public class AlarmaActivity extends Activity {
 
     // ---------- Piezas ----------
     /** Saltitos y balanceo, y cada 1,6 s cambia de saludar a aplaudir. */
+    private boolean esSol = false;
+
     private void animarLuna() {
         luna.setPivotY(dp(220));
         ObjectAnimator salto = ObjectAnimator.ofFloat(luna, "translationY", 0, -dp(18));
@@ -338,7 +343,7 @@ public class AlarmaActivity extends Activity {
         h.postDelayed(new Runnable() {
             @Override public void run() {
                 aplaude = !aplaude;
-                luna.setImageResource(aplaude ? R.drawable.luna_aplaude : R.drawable.luna_saluda);
+                if (!esSol) luna.setImageResource(aplaude ? R.drawable.luna_aplaude : R.drawable.luna_saluda);
                 h.postDelayed(this, 1600);
             }
         }, 1600);
