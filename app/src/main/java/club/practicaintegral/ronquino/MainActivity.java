@@ -329,6 +329,8 @@ public class MainActivity extends Activity {
         /** Dictar la pregunta a Luna con el reconocimiento de voz de Android; el texto llega a window.dictado(texto, error). */
         @JavascriptInterface public void dictar() {
             runOnUiThread(() -> {
+                // 5.15: dicta en el idioma elegido en la app (es, en o pt), no siempre en español
+                final String idioma = I18n.locale(I18n.lang(MainActivity.this)).toLanguageTag();
                 // Dentro de la app, sin la ventana de Google: el texto va apareciendo en la caja (window.dictadoParcial)
                 if (SpeechRecognizer.isRecognitionAvailable(MainActivity.this)) {
                     try {
@@ -353,7 +355,8 @@ public class MainActivity extends Activity {
                         });
                         reconocedor.startListening(new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
                                 .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-                                .putExtra(RecognizerIntent.EXTRA_LANGUAGE, "es-ES")
+                                .putExtra(RecognizerIntent.EXTRA_LANGUAGE, idioma)
+                                .putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, idioma)
                                 .putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true));
                         return;
                     } catch (RuntimeException ignored) {}
@@ -361,8 +364,9 @@ public class MainActivity extends Activity {
                 try {
                     startActivityForResult(new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
                             .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-                            .putExtra(RecognizerIntent.EXTRA_LANGUAGE, "es-ES")
-                            .putExtra(RecognizerIntent.EXTRA_PROMPT, "Pregúntale a Luna"), REQ_VOZ);
+                            .putExtra(RecognizerIntent.EXTRA_LANGUAGE, idioma)
+                            .putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, idioma)
+                            .putExtra(RecognizerIntent.EXTRA_PROMPT, I18n.t(MainActivity.this, "Pregúntale a Luna", "Ask Luna", "Pergunte à Luna")), REQ_VOZ);
                 } catch (RuntimeException e) { dictado("", "sin-dictado"); }
             });
         }
